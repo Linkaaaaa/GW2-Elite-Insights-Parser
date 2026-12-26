@@ -1021,6 +1021,41 @@ internal static class ProfHelper
     }
 
     /// <summary>
+    /// Add missiles going from a Point A to Agent, if possible, to Point B otherwise, supports multi launches
+    /// </summary>
+    /// <param name="log">Evtc log.</param>
+    /// <param name="missileEvent">The single missile event.</param>
+    /// <param name="color">The skill's specialization color.</param>
+    /// <param name="skill">The source skill.</param>
+    /// <param name="radius">The missile radius.</param>
+    /// <param name="icon">The skill icon.</param>
+    internal static void AddHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon)
+    {
+        CombatReplayDecorationContainer.AddHomingMissile(log, missileEvent, (_, lifespan, connector) =>
+        {
+            replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+            replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        });
+    }
+
+    /// <summary>
+    /// Add missiles going from a Point A to Agent, if possible, to Point B otherwise, supports multi launches and adds the skill image
+    /// </summary>
+    /// <param name="log">Evtc log.</param>
+    /// <param name="missileEvents">The missile events.</param>
+    /// <param name="color">The skill's specialization color.</param>
+    /// <param name="skill">The source skill.</param>
+    /// <param name="radius">The missile radius.</param>
+    /// <param name="icon">The skill icon.</param>
+    internal static void AddHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon)
+    {
+        foreach (MissileEvent missileEvent in missileEvents)
+        {
+            AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon);
+        }
+    }
+
+    /// <summary>
     /// Checks for from HP to be higher than the to HP.
     /// </summary>
     internal static bool FromHigherThanToHPChecker(DamageEvent x, ParsedEvtcLog log)
